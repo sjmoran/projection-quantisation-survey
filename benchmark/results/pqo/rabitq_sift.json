@@ -1,0 +1,32 @@
+[
+ {
+  "dataset": "sift",
+  "method": "rabitq_scan",
+  "n": 1000000,
+  "d": 128,
+  "nq": 2000,
+  "nominal_B": 16.0,
+  "serialised_B": 32.0,
+  "resident_B": 32.1,
+  "recall": 0.2456,
+  "recall_rerank100": 0.6944,
+  "qps": 269.7,
+  "build_s": 0.4,
+  "clusters": 1
+ },
+ {
+  "dataset": "sift",
+  "method": "rabitq_ivf",
+  "n": 1000000,
+  "d": 128,
+  "nq": 2000,
+  "nominal_B": 16.0,
+  "serialised_B": 32.06,
+  "resident_B": 32.13,
+  "recall": 0.4564,
+  "recall_rerank100": 0.9322,
+  "qps": 266.2,
+  "build_s": 0.1,
+  "clusters": 64
+ }
+]

@@ -1,0 +1,33 @@
+rq,P,Q,O,param,seed,recall,qps,nominal_code_B,index_B,params_B,graph_B,rerank_B,total_B,note
+RQ-P,PCA-zero,1-bit,scan,hamming,0,0.11534,0.0,16.0,16.000033,0.065536,0.0,0.0,16.065569,
+RQ-P,PCA-zero,1-bit,scan,rerank100,0,0.30964,0.0,16.0,16.000033,0.065536,0.0,512.0,528.065569,
+RQ-P,ITQ-zero,1-bit,scan,hamming,0,0.11377,0.0,16.0,16.000033,0.065536,0.0,0.0,16.065569,
+RQ-P,ITQ-zero,1-bit,scan,rerank100,0,0.35265,0.0,16.0,16.000033,0.065536,0.0,512.0,528.065569,
+RQ-P,ITQ-asym,1-bit,scan,hamming,0,0.26927,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-asym,1-bit,scan,rerank100,0,0.70127,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,hamming,0,0.22053,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,rerank100,0,0.59401,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-zero,1-bit,scan,hamming,1,0.11468,0.0,16.0,16.000033,0.065536,0.0,0.0,16.065569,
+RQ-P,ITQ-zero,1-bit,scan,rerank100,1,0.35264,0.0,16.0,16.000033,0.065536,0.0,512.0,528.065569,
+RQ-P,ITQ-asym,1-bit,scan,hamming,1,0.2674,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-asym,1-bit,scan,rerank100,1,0.69543,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,hamming,1,0.22662,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,rerank100,1,0.61052,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-zero,1-bit,scan,hamming,2,0.11888,0.0,16.0,16.000033,0.065536,0.0,0.0,16.065569,
+RQ-P,ITQ-zero,1-bit,scan,rerank100,2,0.36327,0.0,16.0,16.000033,0.065536,0.0,512.0,528.065569,
+RQ-P,ITQ-asym,1-bit,scan,hamming,2,0.26902,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-asym,1-bit,scan,rerank100,2,0.70307,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,hamming,2,0.23622,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,rerank100,2,0.62371,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-zero,1-bit,scan,hamming,3,0.11812,0.0,16.0,16.000033,0.065536,0.0,0.0,16.065569,
+RQ-P,ITQ-zero,1-bit,scan,rerank100,3,0.35901,0.0,16.0,16.000033,0.065536,0.0,512.0,528.065569,
+RQ-P,ITQ-asym,1-bit,scan,hamming,3,0.26667,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-asym,1-bit,scan,rerank100,3,0.69679,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,hamming,3,0.22512,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,rerank100,3,0.60083,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-zero,1-bit,scan,hamming,4,0.11243,0.0,16.0,16.000033,0.065536,0.0,0.0,16.065569,
+RQ-P,ITQ-zero,1-bit,scan,rerank100,4,0.34761,0.0,16.0,16.000033,0.065536,0.0,512.0,528.065569,
+RQ-P,ITQ-asym,1-bit,scan,hamming,4,0.26732,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,ITQ-asym,1-bit,scan,rerank100,4,0.69501,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,hamming,4,0.22712,0.0,16.0,16.0,0.066048,0.0,0.0,16.066048,"query real-valued, database 1 bit"
+RQ-P,LSH-centred-asym,1-bit,scan,rerank100,4,0.61186,0.0,16.0,16.0,0.066048,0.0,512.0,528.066048,"query real-valued, database 1 bit"

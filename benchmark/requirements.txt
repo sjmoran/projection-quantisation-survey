@@ -1,0 +1,15 @@
+# Pinned to the versions used to produce the paper's "A Reproducible Measurement"
+# section (Apple M2, macOS, Python 3.12). Loosen the pins if you only need a subset.
+numpy==1.26.4
+faiss-cpu==1.13.2
+h5py==3.16.0
+# embedding-compression track (embed_beir.py): a sentence-transformer + its torch backend
+sentence-transformers==5.5.1
+torch==2.12.0
+torchvision==0.27.0
+# diagnostics figure (plot_diagnostics.py):
+matplotlib==3.9.2
+
+# NOTE (macOS): torch and faiss each bundle their own OpenMP runtime and HARD-CRASH if
+# imported in the same process. Embed / extract features (torch) in one process; evaluate
+# (numpy / faiss) in a separate process. The provided scripts already keep them apart.

@@ -1,0 +1,17 @@
+[
+ {
+  "dataset": "quora-mxbai",
+  "method": "pqm128",
+  "n": 522931,
+  "d": 1024,
+  "nq": 2000,
+  "nominal_B": 128.0,
+  "code_B": 128.0,
+  "serialised_B": 130.01,
+  "resident_B": 128.58,
+  "recall": 0.8624,
+  "recall_rerank100": 0.9996,
+  "qps": 47.6,
+  "build_s": 32.6
+ }
+]

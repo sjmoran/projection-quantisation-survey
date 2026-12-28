@@ -1,0 +1,17 @@
+[
+ {
+  "dataset": "sift",
+  "method": "pqm32",
+  "n": 1000000,
+  "d": 128,
+  "nq": 2000,
+  "nominal_B": 32.0,
+  "code_B": 32.0,
+  "serialised_B": 32.13,
+  "resident_B": 32.26,
+  "recall": 0.7044,
+  "recall_rerank100": 0.9986,
+  "qps": 117.1,
+  "build_s": 8.0
+ }
+]

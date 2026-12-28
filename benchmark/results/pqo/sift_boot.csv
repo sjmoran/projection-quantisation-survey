@@ -1,0 +1,2 @@
+rq,P,Q,O,param,seed,recall,qps,nominal_code_B,index_B,params_B,graph_B,rerank_B,total_B,note
+boot,,,,,,0,0,0,0,0,0,0,0,per-query recalls in _boot.npz

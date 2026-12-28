@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""
+Supervised system-level comparison on CIFAR-10 (class-based ground truth): the supervised
+counterpart of the unsupervised SIFT/Quora Pareto. Where that table asked which family wins the
+recall-QPS-bytes trade-off on a *metric* task, this one asks the same of a *semantic* (class)
+task, where supervision is available -- so a supervised binary code (GRH, KSH) can use its
+must-link/cannot-link signal, unlike on the unsupervised Quora corpus.
+
+At a matched memory budget, can an 8-byte supervised binary code match or beat full-precision
+float (2 KB) and product quantisation (64 B) on class-mAP?
+
+Metric: class-mAP (full ranking, same-class = relevant), identical to run_cifar_supervised.py
+so the numbers sit beside tab:cifar_measured. Memory: bytes/vector (4D float, M for PQ, K/8
+binary). Throughput: queries/sec at retrieval depth 100, single thread.
+
+faiss + numpy only (features precomputed by extract_cnn_features.py; NO torch in this process).
+
+Usage: python run_cifar_pareto.py --bits 64 --pq-m 64
+Output: results/cifar_pareto_table.tex + cifar_pareto_points.csv
+"""
+import argparse
+import csv
+import os
+import time
+
+import numpy as np
+import faiss
+
+import run_cifar_supervised as cs
+
+
+def class_map_from_ranking(I, qy, dby):
+    """Mean average precision over a full database ranking I (queries x db indices)."""
+    aps = []
+    for i in range(I.shape[0]):
+        rel = (dby[I[i]] == qy[i]).astype(np.float64)
+        n_rel = rel.sum()
+        if n_rel == 0:
+            continue
+        prec = np.cumsum(rel) / (np.arange(len(rel)) + 1.0)
+        aps.append((prec * rel).sum() / n_rel)
+    return float(np.mean(aps))
+
+
+def qps(search_fn, Xq, k=100, repeats=3):
+    """Queries per second at retrieval depth k, single thread, best of `repeats`."""
+    best = np.inf
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        search_fn(Xq, k)
+        best = min(best, time.perf_counter() - t0)
+    return Xq.shape[0] / best
+
+
+def float_method(name, Xq, Xdb, qy, dby, build, bpv, rows):
+    index = build(Xdb)
+    _, I = index.search(Xq, Xdb.shape[0])                 # full ranking for class-mAP
+    m = class_map_from_ranking(I, qy, dby)
+    q = qps(lambda X, k: index.search(X, k), Xq)
+    rows.append((name, bpv, round(m, 4), int(round(q))))
+    print(f"  {name:16s} {bpv:6d}B  mAP={m:.4f}  {q:8.0f} qps")
+
+
+def binary_method(name, learn, Xt, yt, Xq, Xdb, qy, dby, nbits, rows):
+    enc = learn(Xt, yt, nbits)
+    qc, dc = enc(Xq), enc(Xdb)
+    index = faiss.IndexBinaryFlat(nbits)
+    index.add(dc)
+    _, I = index.search(qc, Xdb.shape[0])                 # full Hamming ranking
+    m = class_map_from_ranking(I, qy, dby)
+    q = qps(lambda X, k: index.search(qc, k), Xq)         # Hamming search throughput
+    rows.append((name, nbits // 8, round(m, 4), int(round(q))))
+    print(f"  {name:16s} {nbits // 8:6d}B  mAP={m:.4f}  {q:8.0f} qps")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default="data")
+    ap.add_argument("--out-dir", default="results")
+    ap.add_argument("--bits", type=int, default=64)
+    ap.add_argument("--pq-m", type=int, default=64, help="PQ sub-quantisers (= bytes/vec)")
+    a = ap.parse_args()
+    faiss.omp_set_num_threads(1)
+    os.makedirs(a.out_dir, exist_ok=True)
+
+    Xraw, y = cs.load_cifar(a.data_dir)
+    X = cs.cnn_features(Xraw).astype(np.float32)
+    D = X.shape[1]
+    q, db, t = cs.split(y)
+    Xq, Xdb, Xt = X[q], X[db], X[t]
+    qy, dby, yt = y[q], y[db], y[t]
+    print(f"[pareto] CIFAR-10 CNN feats: D={D}, query={len(q)}, db={len(db)}, train={len(t)}")
+
+    rows = []
+    # --- float representations (unsupervised structure) ---
+    # cosine ranking for the exact float row: the angular geometry the sign codes approximate
+    float_method("Exact (flat)", Xq / np.linalg.norm(Xq, axis=1, keepdims=True),
+                 Xdb / np.linalg.norm(Xdb, axis=1, keepdims=True), qy, dby,
+                 lambda Z: _add(faiss.IndexFlatIP(D), Z), 4 * D, rows)
+    float_method(f"IVF-PQ", Xq, Xdb, qy, dby,
+                 lambda Z: _ivfpq(Z, D, a.pq_m), a.pq_m, rows)
+    # --- binary codes: unsupervised then supervised ---
+    for name, learn in cs.LEARNERS:                       # LSH, ITQ (unsup), GRH, KSH (sup)
+        binary_method(name, learn, Xt, yt, Xq, Xdb, qy, dby, a.bits, rows)
+
+    # write outputs
+    with open(os.path.join(a.out_dir, "cifar_pareto_points.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["method", "bytes", "class_mAP", "qps"])
+        w.writerows(rows)
+    # QPS is kept in the CSV but omitted from the paper table: at this scale it is not a
+    # meaningful system signal, and the lens point here is quality against memory. (For the
+    # record, the binary Hamming search is the fastest of the methods; IVF-PQ at full probe
+    # the slowest.)
+    lines = [f"% Auto-generated by run_cifar_pareto.py (CIFAR-10, {D}-d ResNet-18 feats, "
+             f"class-mAP over full ranking, {a.bits}-bit codes, PQ-{a.pq_m} bytes).",
+             "\\begin{tabular}{@{}l r r@{}}", "\\toprule",
+             "\\textbf{Method} & \\textbf{Bytes / vec} & \\textbf{class-mAP} \\\\",
+             "\\midrule"]
+    for name, b, m, qp in rows:
+        lines.append(f"{name} & ${b}$ & ${m:.3f}$ \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    open(os.path.join(a.out_dir, "cifar_pareto_table.tex"), "w").write("\n".join(lines) + "\n")
+    print("\n" + "\n".join(lines))
+
+
+def _add(index, Z):
+    index.add(Z)
+    return index
+
+
+def _ivfpq(Z, D, m, nlist=256):
+    quant = faiss.IndexFlatL2(D)
+    index = faiss.IndexIVFPQ(quant, D, nlist, m, 8)
+    index.train(Z)
+    index.add(Z)
+    index.nprobe = nlist                                  # probe all lists -> full ranking
+    return index
+
+
+if __name__ == "__main__":
+    main()
